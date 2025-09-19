@@ -1,0 +1,47 @@
+{% extends "layout.html" %}
+
+{% block main_content %}
+    <section class="habit-list">
+        {% for habit in habits %}
+            {% set completed = habit["_id"] in completions %}
+            {% if completed %}
+                        <div class="habit completed" style="position:relative;">
+                            <p class="habit__name">{{ habit["name"] }}</p>
+                            <svg width="50" height="50" viewBox="0 0 50 50">
+                                <path
+                                    fill="none"
+                                    stroke="#5f9ea0"
+                                    stroke-width="5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M10,25 L20,35 L40,15"
+                                    stroke-dasharray="50"
+                                    stroke-dashoffset="50"
+                                >
+                                <animate
+                                    attributeName="stroke-dashoffset"
+                                    from="50"
+                                    to="0"
+                                    dur="0.5s"
+                                    fill="freeze"
+                                />
+                                </path>
+                            </svg>
+                            <form method="POST" action="{{ url_for('habits.uncomplete') }}" style="position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;">
+                                <input type="hidden" name="date" value="{{ selected_date }}">
+                                <input type="hidden" name="habitID" value="{{ habit['_id'] }}">
+                                <button type="submit" style="width:100%;height:100%;border:none;background:none;cursor:pointer;">&nbsp;</button>
+                            </form>
+                        </div>
+            {% else %}
+                    <div class="habit">
+                        <form method="POST" class="habit__form" action="{{ url_for('habits.complete') }}">
+                            <input type="hidden" name="date" value="{{ selected_date }}">
+                            <input type="hidden" name="habitID" value="{{ habit['_id'] }}">
+                            <button class="habit__button" type="submit">{{ habit["name"] }}</button>
+                        </form>
+                    </div>
+            {% endif %}
+        {% endfor %}
+    </section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+
+{% block main_content %}
+
+    <form class="form" method="POST">
+    {% set date_str = selected_date.strftime('%Y-%m-%d') %}
+    <textarea class="form__input" id="habit" name="habit" rows="3" placeholder="add a new daily habit starting {{ selected_date.strftime('%a %d') if selected_date else 'today' }}"></textarea>
+        <div class="form__button__row">
+            <input class="input__date" type="date" id="input__date" name="input__date" value="{{ date_str }}" onchange="updatePlaceholder()">
+            <button class="form__button" type="submit">Add</button>
+        </div>
+    </form>
+    <script>
+        function formatDate(dateStr) {
+            // Parse date as local, not UTC
+            const parts = dateStr.split('-');
+            const date = new Date(parts[0], parts[1] - 1, parts[2]);
+            const now = new Date();
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const day = days[date.getDay()];
+            const d = ("0" + date.getDate()).slice(-2);
+            // Check if selected date is today
+            if (
+                date.getDate() === now.getDate() &&
+                date.getMonth() === now.getMonth() &&
+                date.getFullYear() === now.getFullYear()
+            ) {
+                return 'today';
+            } else if (date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear()) {
+                return `${day} ${d}`;
+            } else {
+                return `${day} ${d} ${months[date.getMonth()]} ${date.getFullYear()}`;
+            }
+        }
+        function updatePlaceholder() {
+            const dateInput = document.getElementById('input__date');
+            const habitInput = document.getElementById('habit');
+            if (dateInput.value) {
+                habitInput.placeholder = 'add a new daily habit starting ' + formatDate(dateInput.value);
+            } else {
+                habitInput.placeholder = 'add a new daily habit starting today';
+            }
+        }
+        window.onload = function() {
+            // If input__date is empty, set to today
+            const dateInput = document.getElementById('input__date');
+            if (!dateInput.value) {
+                const today = new Date();
+                const yyyy = today.getFullYear();
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const dd = String(today.getDate()).padStart(2, '0');
+                dateInput.value = `${yyyy}-${mm}-${dd}`;
+            }
+            updatePlaceholder();
+        };
+    </script>
+
+{% endblock %}
