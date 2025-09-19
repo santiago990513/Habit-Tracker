@@ -4,6 +4,7 @@ from routes import pages
 from pymongo import MongoClient
 from dotenv import load_dotenv
 
+
 load_dotenv()
 
 
@@ -14,3 +15,6 @@ def create_app():
     app.db = client.get_database()
     
     return app
+
+
+app = create_app()
