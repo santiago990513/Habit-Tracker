@@ -16,30 +16,7 @@ def today_at_midnight():
     today = datetime.datetime.today()
     return datetime.datetime(today.year, today.month, today.day) # by default, time, minute, second and microsecond are 0
 
-@pages.route('/')
-def index():
-    date_str = request.args.get('date')
-    if date_str:
-        selected_date = datetime.datetime.fromisoformat(date_str)
-    else:
-        selected_date = today_at_midnight()
 
-
-    habits_on_date = current_app.db.habits.find({"added": {"$lte": selected_date}})
-    completions = []
-    for habit in current_app.db.completions.find({"date": selected_date}):
-        if "habitID" in habit:
-            completions.append(habit["habitID"])
-        elif "habit" in habit:
-            completions.append(habit["habit"])
-
-    return render_template(
-        'index.html',
-        habits=habits_on_date, 
-        title='Habit Tracker - Home', 
-        selected_date=selected_date,
-        completions=completions,
-    )
 
 
 @pages.route('/add', methods=['GET', 'POST'])
@@ -85,3 +62,43 @@ def uncomplete():
     if completion:
         current_app.db.completions.delete_one({'_id': completion['_id']})
     return redirect(url_for('habits.index', date=date_string))
+
+@pages.route('/')
+def index():
+    date_str = request.args.get('date')
+    if date_str:
+        selected_date = datetime.datetime.fromisoformat(date_str)
+    else:
+        selected_date = today_at_midnight()
+
+
+    habits_on_date = current_app.db.habits.find({"added": {"$lte": selected_date}, "deleted": {"$not": {"$lte": selected_date}}})
+    completions = []
+    for habit in current_app.db.completions.find({"date": selected_date}):
+        if "habitID" in habit:
+            completions.append(habit["habitID"])
+        elif "habit" in habit:
+            completions.append(habit["habit"])
+
+    return render_template(
+        'index.html',
+        habits=habits_on_date, 
+        title='Habit Tracker - Home', 
+        selected_date=selected_date,
+        completions=completions,
+    )
+
+@pages.route("/delete_habit", methods=["POST"])
+def delete_habit():
+    habit_id = request.form.get("habit_id")
+    delete_option = request.form.get("delete_option")
+    date_str = request.form.get("date")
+    selected_date = datetime.datetime.fromisoformat(date_str)
+
+    if delete_option == "forward":
+        current_app.db.habits.update_one({"_id": habit_id}, {"$set": {"deleted": selected_date}})
+    elif delete_option == "all":
+        current_app.db.habits.delete_one({"_id": habit_id})
+        current_app.db.completions.delete_many({"habitID": habit_id})
+
+    return redirect(url_for("habits.index", date=date_str))
